@@ -66,6 +66,23 @@ jobs:
             echo 'android.useAndroidX=true' >> "$PROJECT_DIR/gradle.properties"
           fi
 
+      - name: Align Java and Kotlin JVM targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
+          test -f "$APP_GRADLE"
+          cat >> "$APP_GRADLE" <<'EOF'
+
+          // CI compatibility: compile Java bytecode for the same JVM as Kotlin.
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
       - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" clean assembleDebug
 
