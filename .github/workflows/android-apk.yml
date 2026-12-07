@@ -38,8 +38,6 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: ''
 
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
@@ -53,22 +51,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          find "$PROJECT_DIR/tools" -maxdepth 1 -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
+          if [ -d "$PROJECT_DIR/tools" ]; then
+            find "$PROJECT_DIR/tools" -maxdepth 1 -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
+          fi
 
       - name: Enable AndroidX
         shell: bash
         run: |
           set -euo pipefail
           touch "$PROJECT_DIR/gradle.properties"
-          grep -q '^android.useAndroidX=true
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: VelesWatchfaceStudio-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
- "$PROJECT_DIR/gradle.properties" || echo 'android.useAndroidX=true' >> "$PROJECT_DIR/gradle.properties"
+          if ! grep -q '^android.useAndroidX=true$' "$PROJECT_DIR/gradle.properties"; then
+            echo 'android.useAndroidX=true' >> "$PROJECT_DIR/gradle.properties"
+          fi
 
       - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" clean assembleDebug
