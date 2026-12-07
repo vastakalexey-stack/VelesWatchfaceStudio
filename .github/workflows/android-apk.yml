@@ -55,6 +55,21 @@ jobs:
           set -euo pipefail
           find "$PROJECT_DIR/tools" -maxdepth 1 -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
 
+      - name: Enable AndroidX
+        shell: bash
+        run: |
+          set -euo pipefail
+          touch "$PROJECT_DIR/gradle.properties"
+          grep -q '^android.useAndroidX=true
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelesWatchfaceStudio-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+ "$PROJECT_DIR/gradle.properties" || echo 'android.useAndroidX=true' >> "$PROJECT_DIR/gradle.properties"
+
       - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" clean assembleDebug
 
