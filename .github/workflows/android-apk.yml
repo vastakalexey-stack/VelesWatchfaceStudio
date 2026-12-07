@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'VelesWatchfaceStudio_0.12.0-alpha_BUILD_PIPELINE.zip'
+      - '.github/workflows/VelesWatchfaceStudio_0.12.0-alpha_BUILD_PIPELINE.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="VelesWatchfaceStudio_0.12.0-alpha_BUILD_PIPELINE.zip"
+          ARCHIVE=".github/workflows/VelesWatchfaceStudio_0.12.0-alpha_BUILD_PIPELINE.zip"
           test -f "$ARCHIVE"
           mkdir -p bundle
           unzip -q "$ARCHIVE" -d bundle
